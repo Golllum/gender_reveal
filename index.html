@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>튼튼이 성별공개 🎉</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --boy: #7ec8ff;
+    --boy-deep: #3da5f4;
+    --girl: #ffb3d1;
+    --girl-deep: #ff6fa5;
+  }
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #fde7f1 0%, #e3f2ff 100%);
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  h1 {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, var(--boy-deep), var(--girl-deep));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+  }
+  .subtitle { color: #888; margin-bottom: 22px; font-size: .95rem; text-align: center; }
+
+  .progress {
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-bottom: 16px;
+    padding: 8px 22px;
+    border-radius: 30px;
+    background: #fff;
+    color: #777;
+    box-shadow: 0 4px 14px rgba(0,0,0,.08);
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    background: #fff;
+    padding: 14px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.12);
+  }
+  .cell {
+    width: clamp(72px, 22vw, 100px);
+    height: clamp(72px, 22vw, 100px);
+    border: none;
+    border-radius: 14px;
+    background: #f3f4f8;
+    font-size: clamp(2.2rem, 9vw, 3rem);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .25s, background .35s;
+    position: relative;
+  }
+  .cell::before {
+    content: '❓';
+    font-size: 1.6rem;
+    opacity: .35;
+    transition: opacity .2s;
+  }
+  .cell:hover:not(.open) { background: #e9ebf2; transform: translateY(-2px); }
+  .cell.open::before { content: none; }
+  .cell.open {
+    cursor: default;
+    animation: flip .45s ease;
+  }
+  .cell.open.boy  { background: var(--boy);  }
+  .cell.open.girl { background: var(--girl); }
+  @keyframes flip {
+    0%   { transform: rotateY(90deg) scale(.8); }
+    100% { transform: rotateY(0)     scale(1);  }
+  }
+  .cell.bingo { animation: pop .5s ease infinite alternate; box-shadow: 0 0 0 4px #fff, 0 0 22px gold; z-index: 2; }
+  @keyframes pop { to { transform: scale(1.1); } }
+
+  .controls { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  button.btn {
+    border: none;
+    padding: 11px 22px;
+    border-radius: 30px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(90deg, var(--boy-deep), var(--girl-deep));
+    box-shadow: 0 4px 14px rgba(0,0,0,.15);
+    transition: transform .12s;
+  }
+  button.btn:hover { transform: translateY(-2px); }
+  button.btn.ghost { background: #fff; color: #777; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+
+  /* 결과 오버레이 */
+  .overlay {
+    position: fixed; inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    text-align: center;
+    padding: 20px;
+  }
+  .overlay.show { display: flex; animation: fade .4s; }
+  @keyframes fade { from { opacity: 0; } }
+  .overlay.boy  { background: rgba(125,200,255,.96); }
+  .overlay.girl { background: rgba(255,179,209,.96); }
+  .overlay .big-emoji { font-size: clamp(4rem, 20vw, 9rem); animation: pop2 .6s ease; }
+  @keyframes pop2 { 0%{transform:scale(0)} 70%{transform:scale(1.2)} 100%{transform:scale(1)} }
+  .overlay h2 { font-size: clamp(2rem, 9vw, 3.4rem); color:#fff; margin:10px 0; text-shadow:0 2px 10px rgba(0,0,0,.15); }
+  .overlay p { color:#fff; font-size:1.1rem; margin-bottom:24px; text-shadow:0 1px 6px rgba(0,0,0,.15); }
+
+  /* 색종이 */
+  .confetti {
+    position: fixed; top: -10px; width: 10px; height: 16px;
+    z-index: 60; opacity: .9;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: 1; }
+  }
+
+  .baby-photo {
+    width: clamp(110px, 34vw, 160px);
+    height: clamp(110px, 34vw, 160px);
+    object-fit: cover;
+    border-radius: 50%;
+    border: 5px solid #fff;
+    box-shadow: 0 8px 22px rgba(255,111,165,.35);
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+  <img class="baby-photo" src="teunteun.jpg" alt="튼튼이">
+  <h1>🎀 튼튼이 성별공개 💙</h1>
+  <p class="subtitle">칸을 눌러보세요! 한 줄(빙고)이 완성되는 순간 성별이 공개됩니다! 💥</p>
+
+  <div class="progress" id="progress">한 줄을 완성해보세요!</div>
+
+  <div class="board" id="board"></div>
+
+  <div class="controls">
+    <button class="btn" onclick="resetGame()">🔄 처음부터</button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="big-emoji" id="bigEmoji">🎉</div>
+    <h2 id="revealTitle"></h2>
+    <p id="revealText"></p>
+    <button class="btn ghost" onclick="closeOverlay()">다시 보기</button>
+  </div>
+
+<script>
+  const board = document.getElementById('board');
+  const progressEl = document.getElementById('progress');
+  let gender = 'girl';     // 여자아이로 확정
+  let opp = 'boy';         // 반대 색
+  let assigned = [];       // 9칸에 실제로 칠해진 색 (클릭 시 실시간 결정), 미오픈은 null
+  let cellEls = [];
+  let done = false;
+
+  const MARK = { boy: '💙', girl: '❤️' };
+  const WINS = [
+    [0,1,2],[3,4,5],[6,7,8],   // 가로
+    [0,3,6],[1,4,7],[2,5,8],   // 세로
+    [0,4,8],[2,4,6]            // 대각선
+  ];
+
+  function decideGender() {
+    gender = 'girl';   // 여자아이로 확정!
+    opp = 'boy';
+  }
+
+  // 가상 배치 arr 에서 color 가 빙고를 완성하는지
+  function completesBingo(arr, color) {
+    return WINS.some(l => l.every(idx => arr[idx] === color));
+  }
+  // 진짜 성별로 '아직 완성 가능한' 줄 수 (반대 색이 없고, 빈 칸이 남은 줄)
+  function aliveGenderLines(arr) {
+    return WINS.filter(l =>
+      l.every(idx => arr[idx] === gender || arr[idx] === null) &&
+      l.some(idx => arr[idx] === null)
+    ).length;
+  }
+
+  function buildBoard() {
+    board.innerHTML = '';
+    cellEls = [];
+    for (let i = 0; i < 9; i++) {
+      const b = document.createElement('button');
+      b.className = 'cell';
+      b.onclick = () => openCell(i);
+      board.appendChild(b);
+      cellEls.push(b);
+    }
+  }
+
+  // 클릭한 칸의 색을 '지금 판 상태'를 보고 실시간 결정 → 최대한 끌기
+  function chooseColor(i) {
+    const withG = assigned.slice(); withG[i] = gender;
+    const withP = assigned.slice(); withP[i] = opp;
+
+    const gBingo = completesBingo(withG, gender);   // 진짜 성별 빙고가 남
+    const pBingo = completesBingo(withP, opp);      // 반대 색 빙고 (절대 허용 X)
+
+    const pAllowed = !pBingo;                        // 반대 색은 빙고 안 날 때만 허용
+    // 반대 색을 칠해도 '나중에 진짜 성별 빙고'가 여전히 가능해야 안전
+    const pSafe = pAllowed && aliveGenderLines(withP) >= 1;
+
+    const openedSoFar = assigned.filter(x => x).length; // 이번 클릭 전까지 열린 칸 수
+    const clickIndex = openedSoFar + 1;                 // 이번이 몇 번째 클릭인지
+    const unopenedAfter = 9 - clickIndex;
+    const gCount = assigned.filter(x => x === gender).length;
+    const pCount = assigned.filter(x => x === opp).length;
+
+    if (gBingo) {
+      // 진짜 성별 빙고가 날 차례 → 아직 끌 수 있으면 일부러 반대색으로 회피
+      // 첫 5클릭은 무조건 끌어서 초반에 김 빠지는 일 방지, 이후엔 대부분 끌되 가끔 터뜨려 타이밍 다양화
+      const mustTease = clickIndex < 6;
+      const keepTeasing = pSafe && unopenedAfter >= 1 && (mustTease || Math.random() < 0.8);
+      return keepTeasing ? opp : gender;   // gender 반환 시 이번에 공개
+    }
+
+    // 빙고가 안 나는 평범한 칸 → 비율 맞추며(거의 반반) 페이크 유도
+    let preferP;
+    if (gCount === pCount) preferP = Math.random() < 0.5;
+    else preferP = gCount > pCount;        // 많은 쪽을 줄이는 방향
+    if (preferP && pAllowed && aliveGenderLines(withP) >= 1) return opp;
+    return gender;
+  }
+
+  function openCell(i) {
+    if (done || assigned[i]) return;
+    const color = chooseColor(i);
+    assigned[i] = color;
+
+    const cell = cellEls[i];
+    cell.classList.add('open', color);
+    cell.textContent = MARK[color];
+
+    // 빙고 판정 (구조상 빙고는 항상 진짜 성별 색)
+    const win = WINS.find(l => l.every(idx => assigned[idx] === color));
+    if (win) {
+      done = true;
+      win.forEach(idx => cellEls[idx].classList.add('bingo'));
+      progressEl.textContent = '🎊 빙고! 🎊';
+      setTimeout(() => reveal(color), 850);
+      return;
+    }
+    updateHint();
+  }
+
+  // 2개 모인 줄이 있으면 긴장감 멘트
+  function updateHint() {
+    let near = false;
+    for (const l of WINS) {
+      const colors = l.map(idx => assigned[idx]);
+      const filled = colors.filter(c => c);
+      if (filled.length === 2 && colors.includes(null) &&
+          filled[0] === filled[1]) { near = true; break; }
+    }
+    progressEl.textContent = near ? '🔥 한 칸이면 빙고…?!' : '한 줄을 완성해보세요!';
+  }
+
+  function reveal(color) {
+    const overlay = document.getElementById('overlay');
+    overlay.className = 'overlay show ' + color;
+    document.getElementById('bigEmoji').textContent = color === 'boy' ? '👶💙' : '👶💗';
+    document.getElementById('revealTitle').textContent =
+      color === 'boy' ? "It's a BOY! 남자아이예요!" : "축하합니다. 여자아이입니다!";
+    document.getElementById('revealText').textContent =
+      color === 'boy' ? '예쁜 하늘색 아기천사 🩵' : '튼튼이는 사랑스러운 공주님이에요 🎀';
+    launchConfetti(color);
+  }
+
+  function closeOverlay() {
+    document.getElementById('overlay').classList.remove('show');
+  }
+
+  function launchConfetti(g) {
+    const colors = g === 'boy'
+      ? ['#7ec8ff', '#3da5f4', '#b9e4ff', '#ffffff']
+      : ['#ffb3d1', '#ff6fa5', '#ffd6e7', '#ffffff'];
+    for (let i = 0; i < 120; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (2 + Math.random() * 2) + 's';
+      c.style.animationDelay = (Math.random() * 0.6) + 's';
+      c.style.borderRadius = Math.random() < .5 ? '50%' : '2px';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4500);
+    }
+  }
+
+  function resetGame() {
+    done = false;
+    progressEl.textContent = '한 줄을 완성해보세요!';
+    decideGender();
+    assigned = Array(9).fill(null);
+    buildBoard();
+    closeOverlay();
+  }
+
+  resetGame();
+</script>
+</body>
+</html>
