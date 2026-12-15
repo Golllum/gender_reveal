@@ -148,7 +148,7 @@
 <body>
   <img class="baby-photo" src="teunteun.jpg" alt="튼튼이">
   <h1>🎀 튼튼이 성별공개 💙</h1>
-  <p class="subtitle">칸을 눌러보세요! 한 줄(빙고)이 완성되는 순간 성별이 공개됩니다! 💥</p>
+  <p class="subtitle">한 줄(빙고)이 완성되는 순간 성별이 공개됩니다! 💥</p>
 
   <div class="progress" id="progress">한 줄을 완성해보세요!</div>
 
@@ -280,9 +280,9 @@
   function reveal(color) {
     const overlay = document.getElementById('overlay');
     overlay.className = 'overlay show ' + color;
-    document.getElementById('bigEmoji').textContent = color === 'boy' ? '👶💙' : '👧❤️';
+    document.getElementById('bigEmoji').textContent = color === 'boy' ? '👶💙' : '👶❤️';
     document.getElementById('revealTitle').textContent =
-      color === 'boy' ? "It's a BOY! 남자아이예요!" : "축하합니다. 여자아이입니다!";
+      color === 'boy' ? "It's a BOY! 남자아이예요!" : "여자아이 당첨!";
     document.getElementById('revealText').textContent =
       color === 'boy' ? '예쁜 하늘색 아기천사 🩵' : '튼튼이는 사랑스러운 공주님이에요 🎀';
     launchConfetti(color);
